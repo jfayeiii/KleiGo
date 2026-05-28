@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cream"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/plum"
+        app:navigationIcon="@drawable/ic_logout"
+        app:titleTextColor="@color/white" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <TextView
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp" android:text="Task"
+                android:textColor="@color/ink_soft" android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/etTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_input"
+                android:hint="What do you need to do?"
+                android:inputType="textCapSentences"
+                android:padding="16dp"
+                android:textColor="@color/ink"
+                android:textColorHint="@color/ink_soft" />
+
+            <TextView
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="18dp" android:layout_marginBottom="6dp"
+                android:text="Details (optional)" android:textColor="@color/ink_soft" android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/etDetails"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_input"
+                android:gravity="top"
+                android:hint="Add notes…"
+                android:inputType="textMultiLine|textCapSentences"
+                android:minLines="3"
+                android:padding="16dp"
+                android:textColor="@color/ink"
+                android:textColorHint="@color/ink_soft" />
+
+            <!-- Schedule card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:fontFamily="serif" android:text="Schedule"
+                    android:textColor="@color/ink" android:textSize="18sp" android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvDate"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="No date set" android:textColor="@color/ink"
+                            android:textSize="15sp" android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvTime"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="—" android:textColor="@color/ink_soft" android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btnPickDate"
+                        style="@style/KleiGo.Button.Outline"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:minWidth="0dp" android:paddingStart="14dp" android:paddingEnd="14dp"
+                        android:text="Date" />
+
+                    <Button
+                        android:id="@+id/btnPickTime"
+                        style="@style/KleiGo.Button.Outline"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:minWidth="0dp" android:paddingStart="14dp" android:paddingEnd="14dp"
+                        android:text="Time" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnClearDate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:padding="4dp"
+                    android:text="Clear date"
+                    android:textSize="13sp" />
+
+                <CheckBox
+                    android:id="@+id/cbReminder"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:buttonTint="@color/plum"
+                    android:text="Remind me with a notification"
+                    android:textColor="@color/ink" />
+            </LinearLayout>
+
+            <CheckBox
+                android:id="@+id/cbDone"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:buttonTint="@color/green_done"
+                android:text="Mark as completed"
+                android:textColor="@color/ink" />
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

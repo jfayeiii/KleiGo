@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- KleiGo palette: warm cream paper + deep plum ink + soft clay accent -->
+    <color name="plum">#4A2C4D</color>
+    <color name="plum_dark">#36203A</color>
+    <color name="plum_light">#6E4671</color>
+    <color name="clay">#D98E73</color>
+    <color name="clay_dark">#C5765B</color>
+    <color name="cream">#FBF6EF</color>
+    <color name="cream_card">#FFFFFF</color>
+    <color name="ink">#2E2430</color>
+    <color name="ink_soft">#7A6E7C</color>
+    <color name="hairline">#E8DFD6</color>
+    <color name="white">#FFFFFF</color>
+    <color name="green_done">#5B8C6E</color>
+    <color name="splash">#734376</color>
+</resources>

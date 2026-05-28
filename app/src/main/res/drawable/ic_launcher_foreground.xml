@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Stylized "K" book mark -->
+    <path android:fillColor="#FBF6EF"
+        android:pathData="M42,34h7v18l13,-18h8.5l-14,18.5l15,21.5h-9l-13.5,-19v19h-7z"/>
+    <path android:fillColor="#D98E73"
+        android:pathData="M66,34h2.5v40h-2.5z"/>
+</vector>
