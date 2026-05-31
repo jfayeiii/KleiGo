@@ -22,6 +22,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.progressindicator.CircularProgressIndicator;
 import com.kleigo.app.adapter.NoteAdapter;
 import com.kleigo.app.adapter.TaskAdapter;
 import com.kleigo.app.db.DbHelper;
@@ -36,38 +37,65 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Home screen. Single activity that switches between three sections via the
- * bottom navigation bar: Notes/Diary, To-Do tasks, and a Calendar day view.
- */
 public class MainActivity extends AppCompatActivity {
+
+    // Section indices -- match the bottom_nav item order.
+    private static final int SEC_HOME     = 0;
+    private static final int SEC_NOTES    = 1;
+    private static final int SEC_DIARY    = 2;
+    private static final int SEC_TASKS    = 3;
+    private static final int SEC_CALENDAR = 4;
 
     private DbHelper db;
     private long userId;
 
-    private View sectionNotes, sectionTasks, sectionCalendar;
-    private RecyclerView rvNotes, rvTasks, rvCalendar;
-    private TextView tvEmptyNotes, tvEmptyTasks, tvEmptyCalendar, tvCalendarDate, tvGreeting;
-    private TextView tvMonthLabel;
+    // Sections
+    private View sectionHome, sectionNotes, sectionDiary, sectionTasks, sectionCalendar;
+
+    // Home dashboard
+    private TextView tvStatNotes, tvStatDiary, tvStatTasks, tvStatTasksDone;
+    private CircularProgressIndicator progNotes, progDiary, progTasks;
+
+    // Notes
+    private RecyclerView rvNotes;
+    private TextView tvEmptyNotes;
+    private NoteAdapter noteAdapter;
+
+    // Diary
+    private RecyclerView rvDiary;
+    private TextView tvEmptyDiary;
+    private NoteAdapter diaryAdapter;
+
+    // Tasks
+    private RecyclerView rvTasks;
+    private TextView tvEmptyTasks;
+    private TaskAdapter taskAdapter;
+
+    // Calendar
+    private RecyclerView rvCalendar;
+    private TextView tvEmptyCalendar, tvCalendarDate, tvMonthLabel;
     private LinearLayout weekdayRow;
     private GridLayout calendarGrid;
-    private FloatingActionButton fab;
-
-    private NoteAdapter noteAdapter;
-    private TaskAdapter taskAdapter;
     private TaskAdapter calendarAdapter;
 
-    private int currentSection = 0; // 0 notes, 1 tasks, 2 calendar
+    // Common
+    private TextView tvGreeting;
+    private FloatingActionButton fab;
+
+    private int currentSection = SEC_HOME;
     private long selectedDay = System.currentTimeMillis();
-    // First day of the month currently shown in the grid.
     private final Calendar displayedMonth = Calendar.getInstance();
+
+    // =========================================================
+    //  Lifecycle
+    // =========================================================
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        db = DbHelper.get(this);
+        db     = DbHelper.get(this);
         userId = Session.getUserId(this);
 
         if (userId == -1) {
@@ -80,30 +108,29 @@ public class MainActivity extends AppCompatActivity {
         bindViews();
         setupAdapters();
         setupNavigation();
-        showSection(0);
+        showSection(SEC_HOME);
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refresh();
+    }
+
+    // =========================================================
+    //  View binding
+    // =========================================================
+
     private void bindViews() {
-        sectionNotes = findViewById(R.id.sectionNotes);
-        sectionTasks = findViewById(R.id.sectionTasks);
+        // Sections
+        sectionHome     = findViewById(R.id.sectionHome);
+        sectionNotes    = findViewById(R.id.sectionNotes);
+        sectionDiary    = findViewById(R.id.sectionDiary);
+        sectionTasks    = findViewById(R.id.sectionTasks);
         sectionCalendar = findViewById(R.id.sectionCalendar);
 
-        rvNotes = findViewById(R.id.rvNotes);
-        rvTasks = findViewById(R.id.rvTasks);
-        rvCalendar = findViewById(R.id.rvCalendar);
-
-        tvEmptyNotes = findViewById(R.id.tvEmptyNotes);
-        tvEmptyTasks = findViewById(R.id.tvEmptyTasks);
-        tvEmptyCalendar = findViewById(R.id.tvEmptyCalendar);
-        tvCalendarDate = findViewById(R.id.tvCalendarDate);
+        // Header
         tvGreeting = findViewById(R.id.tvGreeting);
-
-        tvMonthLabel = findViewById(R.id.tvMonthLabel);
-        weekdayRow = findViewById(R.id.weekdayRow);
-        calendarGrid = findViewById(R.id.calendarGrid);
-
-        fab = findViewById(R.id.fab);
-
         tvGreeting.setText("Hi, " + Session.getUsername(this));
 
         findViewById(R.id.btnLogout).setOnClickListener(v -> {
@@ -111,6 +138,43 @@ public class MainActivity extends AppCompatActivity {
             startActivity(new Intent(this, LoginActivity.class));
             finish();
         });
+
+        // Home / stats
+        tvStatNotes     = findViewById(R.id.tvStatNotes);
+        tvStatDiary     = findViewById(R.id.tvStatDiary);
+        tvStatTasks     = findViewById(R.id.tvStatTasks);
+        tvStatTasksDone = findViewById(R.id.tvStatTasksDone);
+        progNotes       = findViewById(R.id.progNotes);
+        progDiary       = findViewById(R.id.progDiary);
+        progTasks       = findViewById(R.id.progTasks);
+
+        // Tap a dashboard card to jump into its section. We drive the bottom
+        // nav (rather than calling showSection directly) so its selected item
+        // updates -- the listener then routes through to showSection.
+        BottomNavigationView nav = findViewById(R.id.bottomNav);
+        findViewById(R.id.cardGoNotes).setOnClickListener(v -> nav.setSelectedItemId(R.id.nav_notes));
+        findViewById(R.id.cardGoDiary).setOnClickListener(v -> nav.setSelectedItemId(R.id.nav_diary));
+        findViewById(R.id.cardGoTasks).setOnClickListener(v -> nav.setSelectedItemId(R.id.nav_tasks));
+
+        // Notes
+        rvNotes      = findViewById(R.id.rvNotes);
+        tvEmptyNotes = findViewById(R.id.tvEmptyNotes);
+
+        // Diary
+        rvDiary      = findViewById(R.id.rvDiary);
+        tvEmptyDiary = findViewById(R.id.tvEmptyDiary);
+
+        // Tasks
+        rvTasks      = findViewById(R.id.rvTasks);
+        tvEmptyTasks = findViewById(R.id.tvEmptyTasks);
+
+        // Calendar
+        rvCalendar      = findViewById(R.id.rvCalendar);
+        tvEmptyCalendar = findViewById(R.id.tvEmptyCalendar);
+        tvCalendarDate  = findViewById(R.id.tvCalendarDate);
+        tvMonthLabel    = findViewById(R.id.tvMonthLabel);
+        weekdayRow      = findViewById(R.id.weekdayRow);
+        calendarGrid    = findViewById(R.id.calendarGrid);
 
         findViewById(R.id.btnPrevMonth).setOnClickListener(v -> {
             displayedMonth.add(Calendar.MONTH, -1);
@@ -121,34 +185,54 @@ public class MainActivity extends AppCompatActivity {
             renderCalendar();
         });
 
-        // Initialise displayed month to the month of the selected day.
         displayedMonth.setTimeInMillis(selectedDay);
         displayedMonth.set(Calendar.DAY_OF_MONTH, 1);
         buildWeekdayHeader();
 
+        // FAB
+        fab = findViewById(R.id.fab);
         fab.setOnClickListener(v -> {
-            if (currentSection == 0) {
-                startActivity(new Intent(this, NoteEditorActivity.class));
-            } else {
-                Intent i = new Intent(this, TaskEditorActivity.class);
-                if (currentSection == 2) {
+            switch (currentSection) {
+                case SEC_NOTES:
+                    startNoteEditor(-1, Note.TYPE_NOTE);
+                    break;
+                case SEC_DIARY:
+                    startNoteEditor(-1, Note.TYPE_DIARY);
+                    break;
+                case SEC_TASKS:
+                    startActivity(new Intent(this, TaskEditorActivity.class));
+                    break;
+                case SEC_CALENDAR: {
+                    Intent i = new Intent(this, TaskEditorActivity.class);
                     i.putExtra(TaskEditorActivity.EXTRA_DEFAULT_DAY, selectedDay);
+                    startActivity(i);
+                    break;
                 }
-                startActivity(i);
+                default:
+                    break; // Home -- FAB is hidden
             }
         });
     }
 
+    // =========================================================
+    //  Adapters
+    // =========================================================
+
     private void setupAdapters() {
         rvNotes.setLayoutManager(new LinearLayoutManager(this));
+        rvDiary.setLayoutManager(new LinearLayoutManager(this));
         rvTasks.setLayoutManager(new LinearLayoutManager(this));
         rvCalendar.setLayoutManager(new LinearLayoutManager(this));
 
-        noteAdapter = new NoteAdapter(new NoteAdapter.Listener() {
-            @Override public void onClick(Note n) { openNote(n); }
+        NoteAdapter.Listener noteListener = new NoteAdapter.Listener() {
+            @Override public void onClick(Note n)     { openNote(n); }
             @Override public void onLongClick(Note n) { confirmDeleteNote(n); }
-        });
+        };
+
+        noteAdapter  = new NoteAdapter(noteListener);
+        diaryAdapter = new NoteAdapter(noteListener);
         rvNotes.setAdapter(noteAdapter);
+        rvDiary.setAdapter(diaryAdapter);
 
         TaskAdapter.Listener taskListener = new TaskAdapter.Listener() {
             @Override public void onClick(Task t) {
@@ -162,52 +246,102 @@ public class MainActivity extends AppCompatActivity {
             }
             @Override public void onLongClick(Task t) { confirmDeleteTask(t); }
         };
-        taskAdapter = new TaskAdapter(taskListener);
+        taskAdapter     = new TaskAdapter(taskListener);
         calendarAdapter = new TaskAdapter(taskListener);
         rvTasks.setAdapter(taskAdapter);
         rvCalendar.setAdapter(calendarAdapter);
     }
 
+    // =========================================================
+    //  Navigation
+    // =========================================================
+
     private void setupNavigation() {
         BottomNavigationView nav = findViewById(R.id.bottomNav);
         nav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
-            if (id == R.id.nav_notes) { showSection(0); return true; }
-            if (id == R.id.nav_tasks) { showSection(1); return true; }
-            if (id == R.id.nav_calendar) { showSection(2); return true; }
+            if (id == R.id.nav_home)     { showSection(SEC_HOME);     return true; }
+            if (id == R.id.nav_notes)    { showSection(SEC_NOTES);    return true; }
+            if (id == R.id.nav_diary)    { showSection(SEC_DIARY);    return true; }
+            if (id == R.id.nav_tasks)    { showSection(SEC_TASKS);    return true; }
+            if (id == R.id.nav_calendar) { showSection(SEC_CALENDAR); return true; }
             return false;
         });
     }
 
     private void showSection(int section) {
         currentSection = section;
-        sectionNotes.setVisibility(section == 0 ? View.VISIBLE : View.GONE);
-        sectionTasks.setVisibility(section == 1 ? View.VISIBLE : View.GONE);
-        sectionCalendar.setVisibility(section == 2 ? View.VISIBLE : View.GONE);
+        sectionHome    .setVisibility(section == SEC_HOME     ? View.VISIBLE : View.GONE);
+        sectionNotes   .setVisibility(section == SEC_NOTES    ? View.VISIBLE : View.GONE);
+        sectionDiary   .setVisibility(section == SEC_DIARY    ? View.VISIBLE : View.GONE);
+        sectionTasks   .setVisibility(section == SEC_TASKS    ? View.VISIBLE : View.GONE);
+        sectionCalendar.setVisibility(section == SEC_CALENDAR ? View.VISIBLE : View.GONE);
+
+        // Hide FAB on Home (nothing to add from the dashboard).
+        fab.setVisibility(section == SEC_HOME ? View.GONE : View.VISIBLE);
+
         refresh();
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        refresh();
-    }
+    // =========================================================
+    //  Refresh
+    // =========================================================
 
     private void refresh() {
-        if (currentSection == 0) {
-            List<Note> notes = db.getNotes(userId);
-            noteAdapter.setItems(notes);
-            tvEmptyNotes.setVisibility(notes.isEmpty() ? View.VISIBLE : View.GONE);
-        } else if (currentSection == 1) {
-            List<Task> tasks = db.getTasks(userId);
-            taskAdapter.setItems(tasks);
-            tvEmptyTasks.setVisibility(tasks.isEmpty() ? View.VISIBLE : View.GONE);
-        } else {
-            renderCalendar();
+        switch (currentSection) {
+            case SEC_HOME:     refreshHome();     break;
+            case SEC_NOTES:    refreshNotes();    break;
+            case SEC_DIARY:    refreshDiary();    break;
+            case SEC_TASKS:    refreshTasks();    break;
+            case SEC_CALENDAR: renderCalendar();  break;
         }
     }
 
-    // ---- calendar: weekday header (Sun..Sat) ----
+    private void refreshHome() {
+        int notesCount = db.countNotes(userId, Note.TYPE_NOTE);
+        int diaryCount = db.countNotes(userId, Note.TYPE_DIARY);
+        int tasksTotal = db.countTasks(userId);
+        int tasksDone  = db.countTasksDone(userId);
+
+        tvStatNotes.setText(String.valueOf(notesCount));
+        tvStatDiary.setText(String.valueOf(diaryCount));
+        tvStatTasks.setText(tasksTotal + " total");
+        tvStatTasksDone.setText(tasksDone + " done");
+
+        // Notes and Diary fill the ring at 20 entries (encourages building a habit).
+        // Tasks ring shows completion proportion.
+        progNotes.setMax(20);
+        progNotes.setProgressCompat(Math.min(notesCount, 20), true);
+
+        progDiary.setMax(20);
+        progDiary.setProgressCompat(Math.min(diaryCount, 20), true);
+
+        progTasks.setMax(Math.max(tasksTotal, 1));
+        progTasks.setProgressCompat(tasksDone, true);
+    }
+
+    private void refreshNotes() {
+        List<Note> notes = db.getNotes(userId, Note.TYPE_NOTE);
+        noteAdapter.setItems(notes);
+        tvEmptyNotes.setVisibility(notes.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    private void refreshDiary() {
+        List<Note> entries = db.getNotes(userId, Note.TYPE_DIARY);
+        diaryAdapter.setItems(entries);
+        tvEmptyDiary.setVisibility(entries.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    private void refreshTasks() {
+        List<Task> tasks = db.getTasks(userId);
+        taskAdapter.setItems(tasks);
+        tvEmptyTasks.setVisibility(tasks.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    // =========================================================
+    //  Calendar helpers
+    // =========================================================
+
     private void buildWeekdayHeader() {
         weekdayRow.removeAllViews();
         String[] labels = {"S", "M", "T", "W", "T", "F", "S"};
@@ -224,9 +358,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /** Draws the whole month grid plus the selected day's task list. */
     private void renderCalendar() {
-        // Month title.
         SimpleDateFormat monthFmt = new SimpleDateFormat("MMMM yyyy", Locale.getDefault());
         tvMonthLabel.setText(monthFmt.format(displayedMonth.getTime()));
 
@@ -234,32 +366,30 @@ public class MainActivity extends AppCompatActivity {
 
         Calendar month = (Calendar) displayedMonth.clone();
         month.set(Calendar.DAY_OF_MONTH, 1);
-        int firstWeekday = month.get(Calendar.DAY_OF_WEEK); // 1 = Sunday
-        int daysInMonth = month.getActualMaximum(Calendar.DAY_OF_MONTH);
-        int leadingBlanks = firstWeekday - Calendar.SUNDAY; // 0..6
+        int firstWeekday  = month.get(Calendar.DAY_OF_WEEK);
+        int daysInMonth   = month.getActualMaximum(Calendar.DAY_OF_MONTH);
+        int leadingBlanks = firstWeekday - Calendar.SUNDAY;
 
         LayoutInflater inflater = LayoutInflater.from(this);
         int totalCells = leadingBlanks + daysInMonth;
-        // Pad to complete the final week row.
-        int trailing = (7 - (totalCells % 7)) % 7;
-        int cellCount = totalCells + trailing;
+        int trailing   = (7 - (totalCells % 7)) % 7;
+        int cellCount  = totalCells + trailing;
 
         for (int i = 0; i < cellCount; i++) {
             View cell = inflater.inflate(R.layout.cell_day, calendarGrid, false);
 
             GridLayout.LayoutParams params = new GridLayout.LayoutParams();
-            params.width = 0;
-            params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+            params.width      = 0;
+            params.height     = ViewGroup.LayoutParams.WRAP_CONTENT;
             params.columnSpec = GridLayout.spec(i % 7, 1f);
-            params.rowSpec = GridLayout.spec(i / 7);
+            params.rowSpec    = GridLayout.spec(i / 7);
             cell.setLayoutParams(params);
 
             TextView dayNum = cell.findViewById(R.id.tvDayNum);
-            View dot = cell.findViewById(R.id.eventDot);
+            View dot        = cell.findViewById(R.id.eventDot);
 
             int dayOfMonth = i - leadingBlanks + 1;
             if (dayOfMonth < 1 || dayOfMonth > daysInMonth) {
-                // Blank padding cell.
                 dayNum.setText("");
                 dot.setVisibility(View.INVISIBLE);
                 calendarGrid.addView(cell);
@@ -272,8 +402,7 @@ public class MainActivity extends AppCompatActivity {
             cellDay.set(Calendar.DAY_OF_MONTH, dayOfMonth);
             final long cellMillis = cellDay.getTimeInMillis();
 
-            // Highlight today (ring) and the selected day (filled).
-            boolean isToday = isSameDay(cellMillis, System.currentTimeMillis());
+            boolean isToday    = isSameDay(cellMillis, System.currentTimeMillis());
             boolean isSelected = isSameDay(cellMillis, selectedDay);
 
             if (isSelected) {
@@ -287,21 +416,14 @@ public class MainActivity extends AppCompatActivity {
                 dayNum.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.ink));
             }
 
-            // Dot if this day has any scheduled task.
             dot.setVisibility(dayHasTasks(cellMillis) ? View.VISIBLE : View.INVISIBLE);
-
             cell.setOnClickListener(v -> onCalendarDayTapped(cellMillis));
-
             calendarGrid.addView(cell);
         }
 
         showDayTasks();
     }
 
-    /**
-     * Tapping a date selects it and shows its tasks. Tapping the already
-     * selected date opens the Task editor pre-filled with that day.
-     */
     private void onCalendarDayTapped(long dayMillis) {
         if (isSameDay(dayMillis, selectedDay)) {
             Intent i = new Intent(this, TaskEditorActivity.class);
@@ -313,7 +435,6 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /** Loads + displays the task list for the currently selected day. */
     private void showDayTasks() {
         long[] bounds = dayBounds(selectedDay);
         SimpleDateFormat fmt = new SimpleDateFormat("EEEE, MMM d", Locale.getDefault());
@@ -329,7 +450,6 @@ public class MainActivity extends AppCompatActivity {
         return !db.getTasksForDay(userId, bounds[0], bounds[1]).isEmpty();
     }
 
-    /** Returns {startOfDay, endOfDay} epoch millis for a given time. */
     private long[] dayBounds(long millis) {
         Calendar c = Calendar.getInstance();
         c.setTimeInMillis(millis);
@@ -348,35 +468,46 @@ public class MainActivity extends AppCompatActivity {
         ca.setTimeInMillis(a);
         Calendar cb = Calendar.getInstance();
         cb.setTimeInMillis(b);
-        return ca.get(Calendar.YEAR) == cb.get(Calendar.YEAR)
-                && ca.get(Calendar.DAY_OF_YEAR) == cb.get(Calendar.DAY_OF_YEAR);
+        return ca.get(Calendar.YEAR)       == cb.get(Calendar.YEAR)
+            && ca.get(Calendar.DAY_OF_YEAR) == cb.get(Calendar.DAY_OF_YEAR);
     }
 
-    // ---- notes: handle locked entries ----
+    // =========================================================
+    //  Note helpers
+    // =========================================================
+
+    private void startNoteEditor(long noteId, int type) {
+        Intent i = new Intent(this, NoteEditorActivity.class);
+        if (noteId != -1) i.putExtra(NoteEditorActivity.EXTRA_NOTE_ID, noteId);
+        i.putExtra(NoteEditorActivity.EXTRA_NOTE_TYPE, type);
+        startActivity(i);
+    }
+
     private void openNote(Note n) {
         if (n.isLocked) {
             promptNotePassword(n);
         } else {
-            launchNoteEditor(n.id);
+            startNoteEditor(n.id, n.type);
         }
     }
 
     private void promptNotePassword(Note n) {
         final android.widget.EditText input = new android.widget.EditText(this);
-        input.setHint("Enter note password");
+        input.setHint("Enter password");
         input.setInputType(android.text.InputType.TYPE_CLASS_TEXT
                 | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
         int pad = (int) (20 * getResources().getDisplayMetrics().density);
         input.setPadding(pad, pad, pad, pad);
 
+        String label = (n.type == Note.TYPE_DIARY) ? "diary entry" : "note";
         new AlertDialog.Builder(this)
-                .setTitle("Locked note")
-                .setMessage("This note is password protected.")
+                .setTitle("Locked " + label)
+                .setMessage("This " + label + " is password protected.")
                 .setView(input)
                 .setPositiveButton("Unlock", (d, w) -> {
                     String entered = input.getText().toString();
                     if (PasswordUtil.matches("note" + n.id, entered, n.passwordHash)) {
-                        launchNoteEditor(n.id);
+                        startNoteEditor(n.id, n.type);
                     } else {
                         android.widget.Toast.makeText(this, "Wrong password",
                                 android.widget.Toast.LENGTH_SHORT).show();
@@ -386,15 +517,10 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void launchNoteEditor(long noteId) {
-        Intent i = new Intent(this, NoteEditorActivity.class);
-        i.putExtra(NoteEditorActivity.EXTRA_NOTE_ID, noteId);
-        startActivity(i);
-    }
-
     private void confirmDeleteNote(Note n) {
+        String label = (n.type == Note.TYPE_DIARY) ? "entry" : "note";
         new AlertDialog.Builder(this)
-                .setTitle("Delete note?")
+                .setTitle("Delete " + label + "?")
                 .setMessage("This cannot be undone.")
                 .setPositiveButton("Delete", (d, w) -> { db.deleteNote(n.id); refresh(); })
                 .setNegativeButton("Cancel", null)
@@ -414,6 +540,10 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 
+    // =========================================================
+    //  Permissions
+    // =========================================================
+
     private void requestNotificationPermissionIfNeeded() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
@@ -428,6 +558,5 @@ public class MainActivity extends AppCompatActivity {
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
                                            @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        // Permission optional; reminders still scheduled, just won't show if denied.
     }
 }

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:id="@+id/nav_notes" android:icon="@drawable/ic_notes" android:title="Diary"/>
-    <item android:id="@+id/nav_tasks" android:icon="@drawable/ic_tasks" android:title="To-Do"/>
+    <item android:id="@+id/nav_home"     android:icon="@drawable/ic_home"     android:title="Home"/>
+    <item android:id="@+id/nav_notes"    android:icon="@drawable/ic_notes"    android:title="Notes"/>
+    <item android:id="@+id/nav_diary"    android:icon="@drawable/ic_diary"    android:title="Diary"/>
+    <item android:id="@+id/nav_tasks"    android:icon="@drawable/ic_tasks"    android:title="To-Do"/>
     <item android:id="@+id/nav_calendar" android:icon="@drawable/ic_calendar" android:title="Calendar"/>
 </menu>

@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+    activity_main.xml
+    Five sections: Home (dashboard), Notes, Diary, Tasks, Calendar.
+-->
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/cream">
 
-    <!-- Top header -->
+    <!-- ===================== TOP HEADER ===================== -->
     <RelativeLayout
         android:id="@+id/header"
         android:layout_width="match_parent"
@@ -50,7 +55,7 @@
             android:src="@drawable/ic_logout" />
     </RelativeLayout>
 
-    <!-- Bottom navigation -->
+    <!-- ===================== BOTTOM NAV ===================== -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"
@@ -62,19 +67,210 @@
         app:labelVisibilityMode="labeled"
         app:menu="@menu/bottom_nav" />
 
-    <!-- Content area between header and nav -->
+    <!-- ===================== CONTENT ===================== -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_above="@id/bottomNav"
         android:layout_below="@id/header">
 
+        <!-- ===== HOME / DASHBOARD ===== -->
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/sectionHome"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="24dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:paddingTop="20dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="serif"
+                    android:text="Overview"
+                    android:textColor="@color/ink"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="4dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Your progress at a glance"
+                    android:textColor="@color/ink_soft"
+                    android:textSize="13sp"
+                    android:layout_marginBottom="20dp" />
+
+                <!-- Stat cards row -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:weightSum="3"
+                    android:layout_marginBottom="20dp">
+
+                    <!-- Notes card -->
+                    <LinearLayout
+                        android:id="@+id/cardGoNotes"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_card"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:padding="14dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <com.google.android.material.progressindicator.CircularProgressIndicator
+                            android:id="@+id/progNotes"
+                            android:layout_width="64dp"
+                            android:layout_height="64dp"
+                            android:indeterminate="false"
+                            android:progress="0"
+                            app:indicatorColor="@color/plum"
+                            app:indicatorSize="60dp"
+                            app:trackColor="@color/hairline"
+                            app:trackCornerRadius="3dp"
+                            app:trackThickness="6dp" />
+
+                        <TextView
+                            android:id="@+id/tvStatNotes"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="0"
+                            android:textColor="@color/ink"
+                            android:textSize="22sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Notes"
+                            android:textColor="@color/ink_soft"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <!-- Diary card -->
+                    <LinearLayout
+                        android:id="@+id/cardGoDiary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="6dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_card"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:padding="14dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <com.google.android.material.progressindicator.CircularProgressIndicator
+                            android:id="@+id/progDiary"
+                            android:layout_width="64dp"
+                            android:layout_height="64dp"
+                            android:indeterminate="false"
+                            android:progress="0"
+                            app:indicatorColor="@color/clay"
+                            app:indicatorSize="60dp"
+                            app:trackColor="@color/hairline"
+                            app:trackCornerRadius="3dp"
+                            app:trackThickness="6dp" />
+
+                        <TextView
+                            android:id="@+id/tvStatDiary"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="0"
+                            android:textColor="@color/ink"
+                            android:textSize="22sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Diary"
+                            android:textColor="@color/ink_soft"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <!-- Tasks card -->
+                    <LinearLayout
+                        android:id="@+id/cardGoTasks"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_card"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:padding="14dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <com.google.android.material.progressindicator.CircularProgressIndicator
+                            android:id="@+id/progTasks"
+                            android:layout_width="64dp"
+                            android:layout_height="64dp"
+                            android:indeterminate="false"
+                            android:progress="0"
+                            app:indicatorColor="@color/green_done"
+                            app:indicatorSize="60dp"
+                            app:trackColor="@color/hairline"
+                            app:trackCornerRadius="3dp"
+                            app:trackThickness="6dp" />
+
+                        <TextView
+                            android:id="@+id/tvStatTasks"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="0 total"
+                            android:textColor="@color/ink"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvStatTasksDone"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0 done"
+                            android:textColor="@color/ink_soft"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="Tap a card to jump to that section"
+                    android:textColor="@color/ink_soft"
+                    android:textSize="13sp"
+                    android:layout_marginTop="4dp" />
+
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
         <!-- ===== NOTES SECTION ===== -->
         <LinearLayout
             android:id="@+id/sectionNotes"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:visibility="gone">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -83,7 +279,7 @@
                 android:layout_marginTop="20dp"
                 android:layout_marginBottom="4dp"
                 android:fontFamily="serif"
-                android:text="Diary &amp; Notes"
+                android:text="Notes"
                 android:textColor="@color/ink"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -108,7 +304,54 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     android:gravity="center"
-                    android:text="No entries yet.\nTap + to write your first note."
+                    android:text="No notes yet.\nTap + to write your first note."
+                    android:textColor="@color/ink_soft"
+                    android:textSize="15sp"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- ===== DIARY SECTION ===== -->
+        <LinearLayout
+            android:id="@+id/sectionDiary"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="4dp"
+                android:fontFamily="serif"
+                android:text="Diary"
+                android:textColor="@color/ink"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvDiary"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="96dp" />
+
+                <TextView
+                    android:id="@+id/tvEmptyDiary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:text="No diary entries yet.\nTap + to write your first entry."
                     android:textColor="@color/ink_soft"
                     android:textSize="15sp"
                     android:visibility="gone" />
@@ -176,7 +419,6 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <!-- Month header with prev / next -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -218,7 +460,6 @@
                         app:tint="@color/plum" />
                 </LinearLayout>
 
-                <!-- Weekday header row -->
                 <LinearLayout
                     android:id="@+id/weekdayRow"
                     android:layout_width="match_parent"
@@ -228,7 +469,6 @@
                     android:layout_marginTop="10dp"
                     android:orientation="horizontal" />
 
-                <!-- Day grid (7 columns) -->
                 <GridLayout
                     android:id="@+id/calendarGrid"
                     android:layout_width="match_parent"
@@ -246,7 +486,6 @@
                     android:layout_marginTop="16dp"
                     android:background="@color/hairline" />
 
-                <!-- Selected day's tasks -->
                 <TextView
                     android:id="@+id/tvCalendarDate"
                     android:layout_width="wrap_content"
@@ -282,9 +521,10 @@
                     android:visibility="gone" />
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
+
     </FrameLayout>
 
-    <!-- Floating action button -->
+    <!-- ===================== FAB ===================== -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab"
         android:layout_width="wrap_content"
@@ -295,6 +535,7 @@
         android:layout_marginBottom="16dp"
         android:contentDescription="Add"
         android:src="@drawable/ic_add"
+        android:visibility="gone"
         app:backgroundTint="@color/clay"
         app:tint="@color/white" />
 

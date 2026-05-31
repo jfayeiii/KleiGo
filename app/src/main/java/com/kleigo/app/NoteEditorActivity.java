@@ -23,11 +23,13 @@ import com.kleigo.app.util.Session;
  */
 public class NoteEditorActivity extends AppCompatActivity {
 
-    public static final String EXTRA_NOTE_ID = "note_id";
+    public static final String EXTRA_NOTE_ID   = "note_id";
+    public static final String EXTRA_NOTE_TYPE = "note_type";
 
     private DbHelper db;
     private Note note;       // null when creating
     private long userId;
+    private int  noteType = Note.TYPE_NOTE;  // set in onCreate
 
     private EditText etTitle, etContent;
 
@@ -50,15 +52,17 @@ public class NoteEditorActivity extends AppCompatActivity {
         etContent = findViewById(R.id.etContent);
 
         long id = getIntent().getLongExtra(EXTRA_NOTE_ID, -1);
+        noteType = getIntent().getIntExtra(EXTRA_NOTE_TYPE, Note.TYPE_NOTE);
         if (id != -1) {
             note = db.getNote(id);
             if (note != null) {
                 etTitle.setText(note.title);
                 etContent.setText(note.content);
-                setTitle("Edit note");
+                noteType = note.type;
+                setTitle(noteType == Note.TYPE_DIARY ? "Edit entry" : "Edit note");
             }
         } else {
-            setTitle("New note");
+            setTitle(noteType == Note.TYPE_DIARY ? "New diary entry" : "New note");
         }
     }
 
@@ -94,7 +98,7 @@ public class NoteEditorActivity extends AppCompatActivity {
         if (TextUtils.isEmpty(title)) title = "Untitled";
 
         if (note == null) {
-            note = new Note(userId, title, content);
+            note = new Note(userId, noteType, title, content);
             long newId = db.insertNote(note);
             note.id = newId;
         } else {
